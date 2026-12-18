@@ -1,0 +1,29 @@
+
+ZN "SC"
+
+Set sc=$SYSTEM.OBJ.ImportDir("/tmp/CrunchCo","*.cls","cuk",.err,1,.imported)
+
+If sc'=1 {
+    Write !,"ERROR: CrunchCo class import failed."
+    ZH
+}
+
+Write !,"CrunchCo classes imported successfully."
+
+Set result=##class(CrunchCo.Loader.DataSetLoader).LoadAll("/tmp/dataset/")
+
+If result'=1 {
+    Write !,"ERROR: Dataset loading failed."
+    ZH
+}
+
+Write !,"Dataset loading completed. Result: ",result,!
+
+Set sc=##class(CrunchCo.Loader.Setup).Run()
+
+If sc'=1 { 
+    Write !,"ERROR: Setup failed: ",$System.Status.GetErrorText(sc) 
+    ZH 
+}
+
+Write !,"CRUNCHCO_BOOTSTRAP_COMPLETE",!
