@@ -1,5 +1,16 @@
 
 services:
+  sco-volume-init:
+    image: alpine:3.21
+    user: "0:0"
+    command:
+      - sh
+      - -c
+      - chown 51773:51773 /external && chmod 755 /external
+    volumes:
+      - sco-data:/external
+    restart: "no"
+
   sco:
     image: containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
     hostname: sco
@@ -16,8 +27,10 @@ services:
       ISC_DATA_DIRECTORY: /external/dur
       CRUNCHCO_SCO_USERNAME: SuperUser
       CRUNCHCO_SCO_PASSWORD: sys
+    depends_on:
+      sco-volume-init:
+        condition: service_completed_successfully
     restart: unless-stopped
-
 
   webgateway:
     image: containers.intersystems.com/intersystems/webgateway:2026.1
