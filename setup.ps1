@@ -46,3 +46,5 @@ Write-Host ""
 Write-Host "CrunchCo setup completed!" -ForegroundColor Green
 
 docker compose ps
+
+Write-Host "CrunchCo setup completed!" -ForegroundColor Green
