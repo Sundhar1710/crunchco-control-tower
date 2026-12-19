@@ -58,18 +58,25 @@ Open PowerShell (Administrator mode is recommended).
 
 Navigate to the folder where you want to clone the project, or enter the project directory if you have already cloned it.
 
+### 2. Go to the Project Directory
+
+```powershell
 cd <Your Project Path>
-
-Example:
-
-cd D:\InterSystemsContest\crunchco-control-tower
-
-Replace the example path with your actual project directory.
 ```
 
-**3. Make sure Docker Desktop is open and running** (wait until its engine reports it is running).
+**Example:**
 
-**4. Run the setup script**
+```powershell
+cd D:\InterSystemsContest\crunchco-control-tower
+```
+
+Replace the example path with your actual project directory.
+
+### 3. Make sure Docker Desktop is open and running
+
+Wait until its engine reports it is running.
+
+### 4. Run the setup script
 
 ```powershell
 .\setup.ps1
