@@ -6,6 +6,8 @@ Class CrunchCo.Loader.Setup
 
 ClassMethod Run() As %Status
 {
+    Set sc=..ConfigureUser()
+    If $$$ISERR(sc) Quit sc
     Set sc=..CreateSSL()
     If $$$ISERR(sc) Quit sc
     Set sc=..CreateWebApp()
@@ -208,6 +210,26 @@ ClassMethod AddTask(name As %String, className As %String, minutes As %Integer, 
 
     Write !,"Task configured: ",name
     Quit $$$OK
+}
+
+ClassMethod ConfigureUser() As %Status
+{
+    New $Namespace
+    Set $Namespace="%SYS"
+
+    Set sc=##class(Security.Users).Get("SuperUser",.props)
+    If $$$ISERR(sc) Quit sc
+
+    If +$Get(props("ChangePassword"))=0 {
+        Write !,"SuperUser: no password change required."
+        Quit $$$OK
+    }
+
+    Set props("ChangePassword")=0
+    Set sc=##class(Security.Users).Modify("SuperUser",.props)
+
+    Write !,"SuperUser: password change requirement cleared."
+    Quit sc
 }
 
 }
