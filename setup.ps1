@@ -1,5 +1,6 @@
 
 $ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $false
 
 Write-Host "Starting CrunchCo deployment..." -ForegroundColor Cyan
 
@@ -35,6 +36,7 @@ Write-Host "IRIS is ready. Importing classes and datasets..." -ForegroundColor G
 $output = cmd.exe /d /c "docker compose exec -T sco iris session IRIS < scripts\bootstrap.mac" 2>&1
 $exitCode = $LASTEXITCODE
 $output | ForEach-Object { Write-Host $_ }
+$output | Set-Content -Path "setup.log"
 
 if ($exitCode -ne 0 -or (($output -join "`n") -notmatch "CRUNCHCO_BOOTSTRAP_COMPLETE")) {
     throw "CrunchCo bootstrap failed. Check the output above."
