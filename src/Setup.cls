@@ -212,24 +212,54 @@ ClassMethod AddTask(name As %String, className As %String, minutes As %Integer, 
     Quit $$$OK
 }
 
+/// Configure the default judge login on a fresh SCO installation.
 ClassMethod ConfigureUser() As %Status
 {
     New $Namespace
     Set $Namespace="%SYS"
 
-    Set sc=##class(Security.Users).Get("SuperUser",.props)
-    If $$$ISERR(sc) Quit sc
+    Kill props
 
-    If +$Get(props("ChangePassword"))=0 {
-        Write !,"SuperUser: no password change required."
+    Set sc=##class(Security.Users).Get("SuperUser",.props)
+    If $$$ISERR(sc) {
+        Write !,"Unable to retrieve SuperUser configuration: ",sc
+        Quit sc
+    }
+
+    Set changed=0
+
+    // On a fresh installation, set the documented password
+    // and clear the forced password-change requirement.
+    If +$Get(props("ChangePassword"))'=0 {
+        Set props("Password")="sys"
+        Set props("ChangePassword")=0
+        Set changed=1
+    }
+
+    // Make sure the judge account is enabled.
+    If +$Get(props("Enabled"))'=1 {
+        Set props("Enabled")=1
+        Set changed=1
+    }
+
+    If 'changed {
+        Write !,"SuperUser is already configured."
         Quit $$$OK
     }
 
-    Set props("ChangePassword")=0
     Set sc=##class(Security.Users).Modify("SuperUser",.props)
 
-    Write !,"SuperUser: password change requirement cleared."
-    Quit sc
+    If $$$ISERR(sc) {
+        Write !,"SuperUser configuration failed: ",sc
+        Quit sc
+    }
+
+    Write !,"SuperUser configured successfully."
+    Write !,"Username: SuperUser"
+    Write !,"Password: sys"
+    Write !,"Forced password change: disabled"
+
+    Quit $$$OK
 }
 
 }
