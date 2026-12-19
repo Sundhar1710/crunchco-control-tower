@@ -1,14 +1,87 @@
+<div align="center">
+
 # CrunchCo Control Tower
 
 **An intelligent supply chain visibility and analytics solution powered by InterSystems Supply Chain Orchestrator and InterSystems IRIS.**
+
+*Built for the InterSystems SCO Holiday Rush Programming Challenge.*
+
+</div>
+
+---
 
 CrunchCo Control Tower provides a centralized view of supply chain operations, helping users monitor inventory, track supplier performance, identify operational issues, and gain insights through dashboards and KPIs.
 
 The solution combines InterSystems Supply Chain Orchestrator (SCO), InterSystems IRIS, ObjectScript, REST APIs, and a web-based dashboard into one deployable application.
 
+**TL;DR:** clone the repository, run `.\setup.ps1` in PowerShell, wait for `CrunchCo setup completed!`, and open the dashboard at http://localhost:8080.
+
+| At a glance | |
+|---|---|
+| **Dashboard** | http://localhost:8080 |
+| **SCO Workbench** | http://localhost:3000 |
+| **Management Portal** | http://localhost:52773 |
+| **Platform** | Windows 10/11 with Docker Desktop |
+| **Setup command** | `.\setup.ps1` |
+
 ---
 
-## 1. Project Overview
+## Documentation
+
+- [Introduction](#introduction)
+- [Prerequisites](#prerequisites)
+- [Clone the Repository](#clone-the-repository)
+- [Setup Instructions](#setup-instructions)
+- [Default Credentials](#default-credentials)
+- [Access the Application](#access-the-application)
+- [Architecture](#architecture)
+- [Project Structure](#project-structure)
+- [Verify Docker Services](#verify-docker-services)
+- [Data Initialization and Persistent Storage](#data-initialization-and-persistent-storage)
+- [Troubleshooting](#troubleshooting)
+- [Third-Party Components and Licensing](#third-party-components-and-licensing)
+
+---
+
+## Quick Start
+
+The shortest path from a fresh Windows laptop to a running dashboard. New to this? See [Prerequisites](#prerequisites) first.
+
+**1. Clone the repository with its submodule**
+
+```powershell
+git clone --recurse-submodules https://github.com/Sundhar1710/crunchco-control-tower.git
+```
+
+**2. Go into the project directory**
+
+```powershell
+cd crunchco-control-tower
+```
+
+**3. Make sure Docker Desktop is open and running** (wait until its engine reports it is running).
+
+**4. Run the setup script**
+
+```powershell
+.\setup.ps1
+```
+
+**5. Wait for this message** (the first start can take several minutes):
+
+```text
+CrunchCo setup completed!
+```
+
+**6. Open the dashboard:** http://localhost:8080
+
+> If Docker cannot pull an InterSystems image, run `docker login containers.intersystems.com` and then `.\setup.ps1` again. More help is in [Troubleshooting](#troubleshooting).
+
+[↑ Back to navigation](#documentation)
+
+---
+
+## Introduction
 
 CrunchCo Control Tower is designed to improve supply chain visibility and help users identify potential operational risks.
 
@@ -23,7 +96,7 @@ CrunchCo Control Tower is designed to improve supply chain visibility and help u
 - **KPI Analytics:** Display key performance indicators using InterSystems SCO analytics capabilities.
 - **Weather Integration:** Retrieve external weather information to support warehouse monitoring.
 
-## 2. Technology Stack
+### Technology Stack
 
 | Component | Technology |
 |---|---|
@@ -38,7 +111,175 @@ CrunchCo Control Tower is designed to improve supply chain visibility and help u
 | Workbench | InterSystems SCO Workbench |
 | Deployment | Docker and Docker Compose |
 
-## 3. Architecture
+### Project Goal
+
+CrunchCo Control Tower demonstrates how InterSystems Supply Chain Orchestrator and InterSystems IRIS can be used to build an integrated supply chain visibility solution.
+
+The goal is to bring operational data, monitoring, analytics, and actionable insights together in one centralized control tower.
+
+[↑ Back to navigation](#documentation)
+
+---
+
+## Prerequisites
+
+Before setting up the project, make sure you have:
+
+1. Windows 10 or Windows 11.
+2. Docker Desktop installed and running.
+3. Docker Compose available through Docker Desktop.
+4. Git installed.
+5. Access to the InterSystems container registry and permission to pull the required InterSystems images.
+6. A stable internet connection for downloading the required container images.
+
+### Disk Space Requirements
+
+- **Minimum:** 10 GB of free disk space.
+- **Recommended:** 15–20 GB of free disk space.
+
+The SCO container image, Workbench build, other container images, and persistent Docker volumes require disk space.
+
+### Container Images
+
+The project uses the following images:
+
+- `containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3`
+- `containers.intersystems.com/intersystems/webgateway:2026.1`
+- `nginx:alpine`
+
+> **Important:** Access to the InterSystems images may require registry authentication and the appropriate license or entitlement.
+
+[↑ Back to navigation](#documentation)
+
+---
+
+## Clone the Repository
+
+Open PowerShell and run:
+
+```powershell
+git clone --recurse-submodules https://github.com/Sundhar1710/crunchco-control-tower.git
+```
+
+This downloads the CrunchCo Control Tower project along with its SCO Workbench Git submodule.
+
+The `--recurse-submodules` option ensures that the Workbench dependency is downloaded along with the main repository.
+
+After cloning, navigate into the project directory:
+
+```powershell
+cd crunchco-control-tower
+```
+
+[↑ Back to navigation](#documentation)
+
+---
+
+## Setup Instructions
+
+Make sure Docker Desktop is running.
+
+Open PowerShell and navigate to the project directory where `setup.ps1` and `docker-compose.yml` are located.
+
+For example, if the project is located at `C:\crunchcotower`:
+
+```powershell
+cd C:\crunchcotower
+```
+
+Run the setup script:
+
+```powershell
+.\setup.ps1
+```
+
+**That's it!** The setup script handles the Docker deployment and application initialization automatically.
+
+> **Note:** If Docker fails to pull an InterSystems container image due to authentication, log in to the InterSystems container registry using:
+>
+> ```powershell
+> docker login containers.intersystems.com
+> ```
+>
+> Then run `.\setup.ps1` again.
+
+### What the Setup Script Does
+
+1. Builds the SCO Workbench service and starts the Docker containers.
+2. Waits for the InterSystems IRIS instance to become ready.
+3. Imports the CrunchCo ObjectScript classes.
+4. Loads the supplied CSV datasets into the corresponding data classes.
+5. Imports the KPI configuration data.
+6. Creates the required web application and SSL configuration.
+7. Registers and starts the required SCO production components.
+8. Creates the configured background tasks.
+9. Checks the deployment result and displays the container status.
+
+Wait until the script reports:
+
+```text
+CrunchCo setup completed!
+```
+
+No separate manual class import, CSV loading, or KPI import is required.
+
+### Important Notes
+
+- Clone the repository using `--recurse-submodules`.
+- Do not remove the `sco-workbench` directory or its Git submodule configuration.
+- Do not delete Docker volumes if you want to preserve application data.
+- Ensure the required InterSystems images are accessible before running the setup.
+- The supplied datasets are used for the project demonstration.
+- Default credentials are intended for this demonstration environment and should not be reused in production.
+
+[↑ Back to navigation](#documentation)
+
+---
+
+## Default Credentials
+
+The deployment uses the following default credentials:
+
+| Setting | Value |
+|---|---|
+| Username | `SuperUser` |
+| Password | `sys` |
+
+These credentials are configured in `docker-compose.yml` and are used by the SCO/IRIS container and Workbench.
+
+**During setup:** If the system asks you to enter the IRIS/SCO credentials, use:
+
+- Username: `SuperUser`
+- Password: `sys`
+
+### Changing the Credentials
+
+1. Open `docker-compose.yml` in the project root.
+2. Update the credentials under the `sco` service.
+3. Update the corresponding `SCO_USER` and `SCO_PASSWORD` values under the `workbench` service.
+4. Make sure the credentials match the actual credentials configured in the IRIS/SCO instance.
+5. Save the file and restart the deployment if required.
+
+[↑ Back to navigation](#documentation)
+
+---
+
+## Access the Application
+
+Once the deployment is running, access the following URLs:
+
+| Application | URL |
+|---|---|
+| CrunchCo Control Tower | http://localhost:8080 |
+| SCO Workbench | http://localhost:3000 |
+| InterSystems Management Portal | http://localhost:52773 |
+| InterSystems Web Gateway | http://localhost:18073 |
+
+[↑ Back to navigation](#documentation)
+
+---
+
+## Architecture
 
 The application uses Docker Compose to run the required services.
 
@@ -80,7 +321,11 @@ The application uses Docker Compose to run the required services.
 | `controltower` | CrunchCo dashboard using NGINX | 8080 |
 | `workbench` | SCO Workbench | 3000 |
 
-## 4. Project Structure
+[↑ Back to navigation](#documentation)
+
+---
+
+## Project Structure
 
 ```text
 crunchco-control-tower/
@@ -96,137 +341,11 @@ crunchco-control-tower/
 └── README.md
 ```
 
-## 5. Prerequisites
+[↑ Back to navigation](#documentation)
 
-Before setting up the project, make sure you have:
+---
 
-1. Windows 10 or Windows 11.
-2. Docker Desktop installed and running.
-3. Docker Compose available through Docker Desktop.
-4. Git installed.
-5. Access to the InterSystems container registry and permission to pull the required InterSystems images.
-6. A stable internet connection for downloading the required container images.
-
-### Disk Space Requirements
-
-- **Minimum:** 10 GB of free disk space.
-- **Recommended:** 15–20 GB of free disk space.
-
-The SCO container image, Workbench build, other container images, and persistent Docker volumes require disk space.
-
-### Container Images
-
-The project uses the following images:
-
-- `containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3`
-- `containers.intersystems.com/intersystems/webgateway:2026.1`
-- `nginx:alpine`
-
-**Important:** Access to the InterSystems images may require registry authentication and the appropriate license or entitlement.
-
-## 6. Clone the Repository
-
-Open PowerShell and run:
-
-```powershell
-git clone --recurse-submodules https://github.com/Sundhar1710/crunchco-control-tower.git
-```
-
-This downloads the CrunchCo Control Tower project along with its SCO Workbench Git submodule.
-
-The `--recurse-submodules` option ensures that the Workbench dependency is downloaded along with the main repository.
-
-After cloning, navigate into the project directory:
-
-```powershell
-cd crunchco-control-tower
-```
-
-## 7. Default Credentials
-
-The deployment uses the following default credentials:
-
-| Setting | Value |
-|---|---|
-| Username | `SuperUser` |
-| Password | `sys` |
-
-These credentials are configured in `docker-compose.yml` and are used by the SCO/IRIS container and Workbench.
-
-**During setup:** If the system asks you to enter the IRIS/SCO credentials, use:
-
-- Username: `SuperUser`
-- Password: `sys`
-
-**To change the credentials:**
-
-1. Open `docker-compose.yml` in the project root.
-2. Update the credentials under the `sco` service.
-3. Update the corresponding `SCO_USER` and `SCO_PASSWORD` values under the `workbench` service.
-4. Make sure the credentials match the actual credentials configured in the IRIS/SCO instance.
-5. Save the file and restart the deployment if required.
-
-## 8. Run the Application
-
-Make sure Docker Desktop is running.
-
-Open PowerShell and navigate to the project directory where `setup.ps1` and `docker-compose.yml` are located.
-
-For example, if the project is located at `C:\crunchcotower`:
-
-```powershell
-cd C:\crunchcotower
-```
-
-Run the setup script:
-
-```powershell
-.\setup.ps1
-```
-
-**That's it!** The setup script handles the Docker deployment and application initialization automatically.
-
-**Note:** If Docker fails to pull an InterSystems container image due to authentication, log in to the InterSystems container registry using:
-
-```powershell
-docker login containers.intersystems.com
-```
-
-Then run `.\setup.ps1` again.
-```
-
-### What the Setup Script Does
-
-1. Builds the SCO Workbench service and starts the Docker containers.
-2. Waits for the InterSystems IRIS instance to become ready.
-3. Imports the CrunchCo ObjectScript classes.
-4. Loads the supplied CSV datasets into the corresponding data classes.
-5. Imports the KPI configuration data.
-6. Creates the required web application and SSL configuration.
-7. Registers and starts the required SCO production components.
-8. Creates the configured background tasks.
-9. Checks the deployment result and displays the container status.
-
-Wait until the script reports:
-
-```text
-CrunchCo setup completed!
-```
-
-No separate manual class import, CSV loading, or KPI import is required.
-
-## 9. Access the Application
-
-Once the deployment is running, access the following URLs:
-
-| Application | URL |
-|---|---|
-| CrunchCo Control Tower | http://localhost:8080 |
-| SCO Workbench | http://localhost:3000 |
-| InterSystems Management Portal | http://localhost:52773 |
-| InterSystems Web Gateway | http://localhost:18073 |
-
-## 10. Verify Docker Services
+## Verify Docker Services
 
 To check the running containers:
 
@@ -264,7 +383,13 @@ To start them again:
 docker compose start
 ```
 
-## 11. Data Initialization
+[↑ Back to navigation](#documentation)
+
+---
+
+## Data Initialization and Persistent Storage
+
+### Data Initialization
 
 The project includes sample supply chain datasets in the `dataset/` directory.
 
@@ -276,7 +401,7 @@ During deployment, the bootstrap process automatically:
 
 These operations are performed by `setup.ps1`. No separate manual data initialization is required.
 
-## 12. Persistent Storage
+### Persistent Storage
 
 Docker volumes are configured to preserve important application data.
 
@@ -287,11 +412,23 @@ Docker volumes are configured to preserve important application data.
 
 Stopping or restarting the containers does not intentionally remove the stored data.
 
-## 13. Troubleshooting
+[↑ Back to navigation](#documentation)
+
+---
+
+## Troubleshooting
 
 ### Docker is not running
 
 Make sure Docker Desktop is open and its engine is running.
+
+### PowerShell will not run `setup.ps1`
+
+On a fresh Windows laptop, PowerShell may block scripts. Run the script with a one-time bypass instead:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
 
 ### InterSystems image pull fails
 
@@ -343,16 +480,11 @@ docker compose logs webgateway
 
 Also verify that the CrunchCo web application was successfully created during initialization.
 
-## 14. Important Notes
+[↑ Back to navigation](#documentation)
 
-- Clone the repository using `--recurse-submodules`.
-- Do not remove the `sco-workbench` directory or its Git submodule configuration.
-- Do not delete Docker volumes if you want to preserve application data.
-- Ensure the required InterSystems images are accessible before running the setup.
-- The supplied datasets are used for the project demonstration.
-- Default credentials are intended for this demonstration environment and should not be reused in production.
+---
 
-## 15. Third-Party Components and Licensing
+## Third-Party Components and Licensing
 
 This repository includes a Git submodule referencing the InterSystems Community SCO Workbench:
 
@@ -366,12 +498,4 @@ The CrunchCo project does not claim ownership of third-party software or tradema
 
 Refer to the applicable contest rules and third-party licenses before redistributing or reusing any project components.
 
----
-
-## 16. Project Goal
-
-CrunchCo Control Tower demonstrates how InterSystems Supply Chain Orchestrator and InterSystems IRIS can be used to build an integrated supply chain visibility solution.
-
-The goal is to bring operational data, monitoring, analytics, and actionable insights together in one centralized control tower.
-
-**Built for the InterSystems SCO Holiday Rush Programming Challenge.**
+[↑ Back to navigation](#documentation)
