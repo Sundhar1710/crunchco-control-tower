@@ -12,6 +12,10 @@ ClassMethod Run() As %Status
     If $$$ISERR(sc) Quit sc
     Set sc=..CreateWebApp()
     If $$$ISERR(sc) Quit sc
+    Set sc=..EnsureIssueCustomColumns()
+    If $$$ISERR(sc) Quit sc
+    Set sc=..GrantAPIAccess()
+    If $$$ISERR(sc) Quit sc
     Set sc=..RegisterProduction()
     If $$$ISERR(sc) Quit sc
     Set sc=..LoadKPIs()
@@ -83,6 +87,109 @@ ClassMethod CreateWebApp() As %Status
     Write !,"Web application creation status: ",sc,!
 
     Quit sc
+}
+
+/// Grant the SQL permissions required by the CrunchCo application.
+ClassMethod GrantAPIAccess() As %Status
+{
+    New $Namespace
+    Set $Namespace="SC"
+
+    Write !,"Configuring CrunchCo SQL permissions..."
+
+    Set sc=..GrantTableAccess("SC_Data.WarehouseHumidity","SELECT, INSERT, UPDATE")
+    If $$$ISERR(sc) Quit sc
+
+    Set sc=..GrantTableAccess("SC_Data.Issue","SELECT, DELETE, UPDATE, DELETE")
+    If $$$ISERR(sc) Quit sc
+
+    Set sc=..GrantTableAccess("CrunchCo_Humidity.WeatherHistory","SELECT, INSERT, UPDATE, DELETE")
+    If $$$ISERR(sc) Quit sc
+
+    Set sc=..GrantTableAccess("SC_Data.ProductInventory","SELECT")
+    If $$$ISERR(sc) Quit sc
+
+    Set sc=..GrantTableAccess("SC_Data.Product","SELECT")
+    If $$$ISERR(sc) Quit sc
+
+    Set sc=..GrantTableAccess("SC_Data.InventoryThreshold","SELECT")
+    If $$$ISERR(sc) Quit sc
+
+    Set sc=..GrantTableAccess("SC_Data.SupplyShipment","SELECT")
+    If $$$ISERR(sc) Quit sc
+
+    Set sc=..GrantTableAccess("SC_Data.Supplier","SELECT")
+    If $$$ISERR(sc) Quit sc
+
+    Set sc=..GrantTableAccess("SC_Data.Location","SELECT")
+    If $$$ISERR(sc) Quit sc
+
+    Write !,"CrunchCo SQL permissions configured successfully."
+    Quit $$$OK
+}
+
+/// Grant specified SQL privileges on one table to UnknownUser.
+ClassMethod GrantTableAccess(table As %String, privileges As %String) As %Status
+{
+    Set sql="GRANT "_privileges_" ON "_table_" TO UnknownUser"
+
+    Set rs=##class(%SQL.Statement).%ExecDirect(,sql)
+
+    If rs.%SQLCODE<0 {
+        Write !,"Permission grant failed: ",table
+        Write !,"SQL error: ",rs.%Message
+        Quit $$$ERROR(5001,"SQL permission grant failed for "_table_": "_rs.%Message)
+    }
+
+    Write !,"Granted ",privileges," on ",table
+    Quit $$$OK
+}
+
+/// Ensure custom CrunchCo columns exist in the SCO Issue table.
+ClassMethod EnsureIssueCustomColumns() As %Status
+{
+    New $Namespace
+    Set $Namespace="SC"
+
+    Write !,"Checking custom Issue columns..."
+
+    Set sc=..EnsureIssueColumn("actionDate")
+    If $$$ISERR(sc) Quit sc
+
+    Set sc=..EnsureIssueColumn("resolvedDate")
+    If $$$ISERR(sc) Quit sc
+
+    Write !,"Custom Issue columns configured successfully."
+    Quit $$$OK
+}
+
+/// Add a custom Issue column only when it does not already exist.
+ClassMethod EnsureIssueColumn(column As %String) As %Status
+{
+    Set rs=##class(%SQL.Statement).%ExecDirect(,
+        "SELECT COUNT(*) AS C FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'SC_Data' AND TABLE_NAME = 'Issue' AND COLUMN_NAME = ?",
+        column)
+
+    If rs.%SQLCODE<0 {
+        Quit $$$ERROR(5001,"Unable to inspect Issue column "_column_": "_rs.%Message)
+    }
+
+    Do rs.%Next()
+
+    If rs.%Get("C")>0 {
+        Write !,"Issue column already exists: ",column
+        Quit $$$OK
+    }
+
+    Set sql="ALTER TABLE SC_Data.Issue ADD COLUMN "_column_" VARCHAR(50)"
+    Set rs=##class(%SQL.Statement).%ExecDirect(,sql)
+
+    If rs.%SQLCODE<0 {
+        Quit $$$ERROR(5001,"Unable to create Issue column "_column_": "_rs.%Message)
+    }
+
+    Write !,"Created Issue column: ",column
+    Quit $$$OK
 }
 
 /// Loads the three CrunchCo KPIs, only if the KPI table is empty
