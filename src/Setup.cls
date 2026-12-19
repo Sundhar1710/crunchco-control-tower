@@ -14,8 +14,6 @@ ClassMethod Run() As %Status
     If $$$ISERR(sc) Quit sc
     Set sc=..GrantAPIAccess()
     If $$$ISERR(sc) Quit sc
-    Set sc=..EnsureIssueCustomColumns()
-    If $$$ISERR(sc) Quit sc
     Set sc=..RegisterProduction()
     If $$$ISERR(sc) Quit sc
     Set sc=..LoadKPIs()
@@ -100,10 +98,13 @@ ClassMethod GrantAPIAccess() As %Status
     Set sc=..GrantTableAccess("SC_Data.WarehouseHumidity","SELECT, INSERT, UPDATE")
     If $$$ISERR(sc) Quit sc
 
-    Set sc=..GrantTableAccess("SC_Data.Issue","SELECT, DELETE, UPDATE, DELETE")
+    Set sc=..GrantTableAccess("SC_Data.Issue","SELECT, DELETE, UPDATE")
     If $$$ISERR(sc) Quit sc
 
     Set sc=..GrantTableAccess("CrunchCo_Humidity.WeatherHistory","SELECT, INSERT, UPDATE, DELETE")
+    If $$$ISERR(sc) Quit sc
+
+    Do ..GrantTableAccess("CrunchCo_Data.IssueMetadata","SELECT, INSERT, UPDATE")
     If $$$ISERR(sc) Quit sc
 
     Set sc=..GrantTableAccess("SC_Data.ProductInventory","SELECT")

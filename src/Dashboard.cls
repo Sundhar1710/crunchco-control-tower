@@ -43,26 +43,45 @@ ClassMethod GetHumidity() As %Status
 }
 
 /// GET open SCO issues
+/// GET open SCO issues with CrunchCo metadata dates.
 ClassMethod GetIssues() As %Status
 {
     Try {
-        Set sql = "SELECT ID, uid, description, impactedObjectId, "
-        Set sql = sql_"impactedObjectType, severity, status, "
-        Set sql = sql_"triggerObjectId, triggerType, "
-        Set sql = sql_"actionDate, resolvedDate, "
-        Set sql = sql_"recordCreatedTime, lastUpdatedTime "
-        Set sql = sql_"FROM SC_Data.Issue "
-        Set sql = sql_"WHERE LOWER(status) = 'open' "
-        Set sql = sql_"ORDER BY ID DESC"
+        Set sql = "SELECT "
+        Set sql = sql_"i.ID, i.uid, i.description, "
+        Set sql = sql_"i.impactedObjectId, i.impactedObjectType, "
+        Set sql = sql_"i.severity, i.status, "
+        Set sql = sql_"i.triggerObjectId, i.triggerType, "
+
+        // Prefer our stored action date.
+        // Fall back to SCO's original creation timestamp.
+        Set sql = sql_"COALESCE(NULLIF(m.ActionDate,''), "
+        Set sql = sql_"i.recordCreatedTime) AS actionDate, "
+
+        Set sql = sql_"m.ResolvedDate AS resolvedDate, "
+        Set sql = sql_"i.recordCreatedTime, "
+        Set sql = sql_"i.lastUpdatedTime "
+
+        Set sql = sql_"FROM SC_Data.Issue i "
+
+        Set sql = sql_"LEFT JOIN CrunchCo_Data.IssueMetadata m "
+        Set sql = sql_"ON i.uid = m.IssueUID "
+
+        Set sql = sql_"WHERE LOWER(i.status) = 'open' "
+        Set sql = sql_"ORDER BY i.ID DESC"
 
         Set stmt = ##class(%SQL.Statement).%New()
         Set sc = stmt.%Prepare(sql)
+
         Throw:$$$ISERR(sc) ##class(%Exception.StatusException).CreateFromStatus(sc)
+
         Set rs = stmt.%Execute()
 
         Set data = ##class(%DynamicArray).%New()
+
         While rs.%Next() {
             Set item = ##class(%DynamicObject).%New()
+
             Set item.ID = rs.%Get("ID")
             Set item.uid = rs.%Get("uid")
             Set item.description = rs.%Get("description")
@@ -72,12 +91,13 @@ ClassMethod GetIssues() As %Status
             Set item.status = rs.%Get("status")
             Set item.triggerObjectId = rs.%Get("triggerObjectId")
             Set item.triggerType = rs.%Get("triggerType")
+
+            Set item.actionDate = rs.%Get("actionDate")
             Set item.resolvedDate = rs.%Get("resolvedDate")
+
             Set item.recordCreatedTime = rs.%Get("recordCreatedTime")
             Set item.lastUpdatedTime = rs.%Get("lastUpdatedTime")
-            Set actionDate = rs.%Get("actionDate")
-            Set item.actionDate=$SELECT(actionDate'="":$ZDATE(actionDate,3),1:"")
-            Set item.resolvedDate = rs.%Get("resolvedDate")
+
             Do data.%Push(item)
         }
 
@@ -86,9 +106,11 @@ ClassMethod GetIssues() As %Status
     }
     Catch ex {
         Set %response.Status = "500 Internal Server Error"
+
         Set err = ##class(%DynamicObject).%New()
         Set err.error = "issues_error"
         Set err.message = ex.DisplayString()
+
         Write err.%ToJSON()
         Return $$$OK
     }
