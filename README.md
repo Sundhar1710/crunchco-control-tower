@@ -54,9 +54,17 @@ git clone --recurse-submodules https://github.com/Sundhar1710/crunchco-control-t
 ```
 
 **2. Go into the project directory**
+Open PowerShell (Administrator mode is recommended).
 
-```powershell
-cd crunchco-control-tower
+Navigate to the folder where you want to clone the project, or enter the project directory if you have already cloned it.
+
+cd <Your Project Path>
+
+Example:
+
+cd D:\InterSystemsContest\crunchco-control-tower
+
+Replace the example path with your actual project directory.
 ```
 
 **3. Make sure Docker Desktop is open and running** (wait until its engine reports it is running).
@@ -168,7 +176,7 @@ The `--recurse-submodules` option ensures that the Workbench dependency is downl
 After cloning, navigate into the project directory:
 
 ```powershell
-cd crunchco-control-tower
+cd <Your Project Path>
 ```
 
 [↑ Back to navigation](#documentation)
