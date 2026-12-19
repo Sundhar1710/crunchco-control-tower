@@ -162,6 +162,7 @@ ClassMethod Import(path As %String, className As %String, mapping As %String, By
 
 /// Reads one CSV file and saves its rows into a persistent class.
 /// Returns 1 if the file was processed, 0 if the file could not be used.
+/// Only the first 3 error messages per file are printed, to keep the log readable.
 ClassMethod LoadFile(path As %String, className As %String, mapping As %String, ByRef loaded As %Integer, ByRef failed As %Integer) As %Integer
 {
     set loaded=0
@@ -208,7 +209,7 @@ ClassMethod LoadFile(path As %String, className As %String, mapping As %String, 
         set uid=..GetMappedValue(headers,fields,mapping,"uid")
         if uid="" {
             set failed=failed+1
-            write !,"Row ",rowNumber,": missing UID"
+            if failed<=3 write !,"Row ",rowNumber,": missing UID"
             continue
         }
 
@@ -227,7 +228,7 @@ ClassMethod LoadFile(path As %String, className As %String, mapping As %String, 
                     set value=..ConvertValue(className,propertyName,value,.valid)
                     if 'valid {
                         set rowOK=0
-                        write !,"Row ",rowNumber,": invalid value for ",propertyName
+                        if failed<3 write !,"Row ",rowNumber,": invalid value for ",propertyName
                     }
                     else {
                         set $PROPERTY(obj,propertyName)=value
@@ -239,7 +240,7 @@ ClassMethod LoadFile(path As %String, className As %String, mapping As %String, 
                 set sc=obj.%Save()
                 if $$$ISERR(sc) {
                     set failed=failed+1
-                    write !,"SAVE ERROR row ",rowNumber,": ",$SYSTEM.Status.GetErrorText(sc)
+                    if failed<=3 write !,"SAVE ERROR row ",rowNumber,": ",$SYSTEM.Status.GetErrorText(sc)
                 }
                 else {
                     set loaded=loaded+1
@@ -251,13 +252,14 @@ ClassMethod LoadFile(path As %String, className As %String, mapping As %String, 
         }
         catch ex {
             set failed=failed+1
-            write !,"ERROR row ",rowNumber,": ",ex.DisplayString()
+            if failed<=3 write !,"ERROR row ",rowNumber,": ",ex.DisplayString()
         }
         set obj=""
     }
 
     set stream=""
-    write "  Saved/updated: ",loaded," | Failed: ",failed
+    write !,"  Saved/updated: ",loaded," | Failed: ",failed
+    if failed>3 write !,"  (",failed-3," more errors not shown)"
     return 1
 }
 
