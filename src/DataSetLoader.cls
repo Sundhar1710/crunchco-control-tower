@@ -78,12 +78,12 @@ ClassMethod LoadAll(directory As %String = "/tmp/dataset/") As %Integer
 
     do ..Import(directory_"salesOrders.csv","SC.Data.SalesOrder",
         $LISTBUILD("ID","uid","CustomerId","customerId","Status","orderStatus",
-                   "Type","type","PlacedDate","orderPlacedDate",
-                   "ShipTo","shipToLocationId","OrderValue","orderValue",
-                   "ValueCurrency","orderCurrency","RequestShipDate","requestedShipDate",
-                   "RequestedDeliveryDate","requestedDeliveryDate",
-                   "CommittedShipDate","committedShipDate",
-                   "CommittedDeliveryDate","committedDeliveryDate"),
+           "PlacedDate","orderPlacedDate",
+           "ShipTo","shipToLocationId","OrderValue","orderValue",
+           "ValueCurrency","orderCurrency","RequestShipDate","requestedShipDate",
+           "RequestedDeliveryDate","requestedDeliveryDate",
+           "CommittedShipDate","committedShipDate",
+           "CommittedDeliveryDate","committedDeliveryDate"),
         .totalLoaded,.totalFailed,.fileErrors)
 
     // STEP 5: ORDER LINES
