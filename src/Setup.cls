@@ -12,9 +12,9 @@ ClassMethod Run() As %Status
     If $$$ISERR(sc) Quit sc
     Set sc=..CreateWebApp()
     If $$$ISERR(sc) Quit sc
-    Set sc=..EnsureIssueCustomColumns()
-    If $$$ISERR(sc) Quit sc
     Set sc=..GrantAPIAccess()
+    If $$$ISERR(sc) Quit sc
+    Set sc=..EnsureIssueCustomColumns()
     If $$$ISERR(sc) Quit sc
     Set sc=..RegisterProduction()
     If $$$ISERR(sc) Quit sc
