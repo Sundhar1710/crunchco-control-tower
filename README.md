@@ -186,6 +186,34 @@ After cloning, navigate into the project directory:
 cd <Your Project Path>
 ```
 
+**Example:**
+
+```powershell
+cd D:\InterSystemsContest\crunchco-control-tower
+```
+
+Replace the example path with your actual project directory.
+
+## Run the Setup
+
+Make sure Docker Desktop is open and running. Wait until its engine reports that it is running.
+
+From inside the project directory, run the setup script:
+
+```powershell
+.\setup.ps1
+```
+
+**Wait for the setup process to complete.** It may take several minutes while Docker downloads the required images, starts the containers, and initializes the application.
+
+Do not close PowerShell or interrupt the setup process.
+
+Once setup completes successfully, you should see:
+
+```text
+CrunchCo setup completed!
+```
+
 [↑ Back to navigation](#documentation)
 
 ---
