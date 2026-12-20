@@ -4,9 +4,9 @@
 
 **An intelligent supply chain visibility and analytics solution powered by InterSystems Supply Chain Orchestrator and InterSystems IRIS.**
 
-CrunchCo Control Tower provides a centralized view of supply chain operations, helping users monitor inventory, track supplier performance, identify operational issues, and gain insights through dashboards and KPIs.
+**CrunchCo Control Tower provides a centralized view of supply chain operations, helping users monitor inventory, track supplier performance, identify operational issues, and gain insights through dashboards and KPIs.**
 
-The solution combines InterSystems Supply Chain Orchestrator (SCO), InterSystems IRIS, ObjectScript, REST APIs, and a web-based dashboard into one deployable application.
+**The solution combines InterSystems Supply Chain Orchestrator (SCO), InterSystems IRIS, ObjectScript, REST APIs, and a web-based dashboard into one deployable application.**
 
 *Built for the InterSystems SCO Holiday Rush Programming Challenge.*
 
@@ -40,11 +40,9 @@ Follow these steps to deploy CrunchCo Control Tower on a Windows machine.
 
 ### Step 1: Open PowerShell as Administrator
 
-1. Open the Windows Start menu.
-2. Search for **PowerShell**.
-3. Right-click Windows PowerShell or Terminal.
-4. Select **Run as administrator**.
-5. Approve the permission prompt if Windows asks.
+1. Search for **PowerShell** in Windows Start menu
+2. Select **Run as administrator**.
+3. Approve the permission prompt if Windows asks.
 
 Keep this PowerShell window open for the following steps.
 
@@ -80,6 +78,7 @@ CrunchCo uses the following TCP ports:
 | Port | Service |
 |---|---|
 | 1972 | InterSystems IRIS |
+| 52773 | InterSystems IRIS |
 | 18073 | InterSystems Web Gateway |
 | 8080 | CrunchCo Control Tower |
 | 3000 | SCO Workbench |
@@ -87,7 +86,7 @@ CrunchCo uses the following TCP ports:
 Run this PowerShell command to check all five ports:
 
 ```powershell
-$ports = 1972, 18073, 8080, 3000
+$ports = 1972, 52773, 18073, 8080, 3000
 
 foreach ($port in $ports) {
     $connection = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
@@ -101,7 +100,7 @@ foreach ($port in $ports) {
 }
 ```
 
-**Important:** All four ports should be available before starting the deployment. If a port is already in use, identify and stop the application using it before proceeding.
+**Important:** All five ports should be available before starting the deployment. If a port is already in use, identify and stop the application using it before proceeding.
 
 ### Step 4: Clone the GitHub repository
 
