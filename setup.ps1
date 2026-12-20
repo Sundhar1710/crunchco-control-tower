@@ -129,11 +129,21 @@ $total = (Get-Date) - $started
 Write-Host ("  Import finished in {0:mm\:ss}." -f $total) -ForegroundColor Green
 
 Write-Host ""
-docker compose ps
 
+Write-Host "========================================================" -ForegroundColor Cyan
+Write-Host "  OPEN THE APPLICATION" -ForegroundColor Cyan
+Write-Host "========================================================" -ForegroundColor Cyan
+Write-Host "  Dashboard         : " -NoNewline -ForegroundColor White
+Write-Host "http://localhost:8080" -ForegroundColor Cyan
+Write-Host "  SCO Workbench     : " -NoNewline -ForegroundColor White
+Write-Host "http://localhost:3000" -ForegroundColor Cyan
+Write-Host "  Management Portal : " -NoNewline -ForegroundColor White
+Write-Host "http://localhost:18073/csp/sys/UtilHome.csp" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "Dashboard:         http://localhost:8080"
-Write-Host "SCO Workbench:     http://localhost:3000"
-Write-Host "Management Portal: http://localhost:18073/csp/sys/UtilHome.csp"
-Write-Host ""
+Write-Host "  LOGIN CREDENTIALS" -ForegroundColor Yellow
+Write-Host "  Username : " -NoNewline -ForegroundColor White
+Write-Host "SuperUser" -ForegroundColor Yellow
+Write-Host "  Password : " -NoNewline -ForegroundColor White
+Write-Host "sys" -ForegroundColor Yellow
+Write-Host "========================================================" -ForegroundColor Cyan
 Write-Host "CrunchCo setup completed!" -ForegroundColor Green
