@@ -7,9 +7,9 @@ Class CrunchCo.API.SupplierPerformance Extends CrunchCo.API.Helper
 Parameter RISKKPI = "SupplierLateDeliveryPercentage";
 
 /// Late-delivery percentages: warning from 40, critical from 50
-Parameter WARNAT = 30;
+Parameter WARNAT = 40;
 
-Parameter CRITICALAT = 40;
+Parameter CRITICALAT = 50;
 
 /// Target on-time percentage shown on the dashboard
 Parameter TARGET = 90;
