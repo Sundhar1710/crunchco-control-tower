@@ -33,10 +33,40 @@ if (-not $ready) {
 
 Write-Host "IRIS is ready. Importing classes and datasets..." -ForegroundColor Green
 
-$output = cmd.exe /d /c "docker compose exec -T sco iris session IRIS < scripts\bootstrap.mac" 2>&1
-$exitCode = $LASTEXITCODE
+$startTime = Get-Date
+
+$bootstrap = Start-Process -FilePath "cmd.exe" `
+    -ArgumentList '/d', '/c', 'docker compose exec -T sco iris session IRIS < scripts\bootstrap.mac' `
+    -NoNewWindow `
+    -PassThru `
+    -RedirectStandardOutput "setup-output.tmp" `
+    -RedirectStandardError "setup-error.tmp"
+
+while (-not $bootstrap.HasExited) {
+    $elapsed = [int]((Get-Date) - $startTime).TotalSeconds
+    $dots = "." * (([int]((Get-Date) - $startTime).TotalSeconds % 3) + 1)
+
+    Write-Host -NoNewline "`rImporting classes and datasets$dots  ${elapsed}s   "
+    Start-Sleep -Milliseconds 500
+}
+
+$bootstrap.WaitForExit()
+$exitCode = $bootstrap.ExitCode
+
+Write-Host ""
+
+$output = @()
+if (Test-Path "setup-output.tmp") {
+    $output += Get-Content "setup-output.tmp"
+}
+if (Test-Path "setup-error.tmp") {
+    $output += Get-Content "setup-error.tmp"
+}
+
 $output | ForEach-Object { Write-Host $_ }
 $output | Set-Content -Path "setup.log"
+
+Remove-Item "setup-output.tmp", "setup-error.tmp" -ErrorAction SilentlyContinue
 
 if ($exitCode -ne 0 -or (($output -join "`n") -notmatch "CRUNCHCO_BOOTSTRAP_COMPLETE")) {
     throw "CrunchCo bootstrap failed. Check the output above."
