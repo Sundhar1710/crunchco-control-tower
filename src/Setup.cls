@@ -142,7 +142,6 @@ ClassMethod GrantTableAccess(table As %String, privileges As %String) As %Status
         Quit $$$ERROR(5001,"SQL permission grant failed for "_table_": "_rs.%Message)
     }
 
-    Write !,"Granted ",privileges," on ",table
     Quit $$$OK
 }
 
