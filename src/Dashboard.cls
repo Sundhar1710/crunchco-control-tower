@@ -56,7 +56,7 @@ ClassMethod GetIssues() As %Status
         // Prefer our stored action date.
         // Fall back to SCO's original creation timestamp.
         Set sql = sql_"COALESCE(NULLIF(m.ActionDate,''), "
-        Set sql = sql_"i.recordCreatedTime) AS actionDate, "
+        Set sql = sql_"CAST(i.recordCreatedTime AS VARCHAR(50))) AS actionDate, "
 
         Set sql = sql_"m.ResolvedDate AS resolvedDate, "
         Set sql = sql_"i.recordCreatedTime, "

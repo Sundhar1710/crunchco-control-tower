@@ -10,62 +10,45 @@ ClassMethod CloseIssue(uid As %String) As %Status
 
     // Retrieve the original SCO issue.
     Set path = "/api/SC/scdata/v1/issues/"_uid
-    Set status = ..Call("GET", path,,.text)
+    Set status = ..Call("GET",path,,.text)
 
     Return:status=0 ..Fail("Unable to retrieve issue")
     Return:status'=200 ..Fail("Issue not found")
 
     Set issue = {}.%FromJSON(text)
     Set category = issue.%Get("issueCategory")
-
-    // Use SCO's original creation timestamp as ActionDate.
     Set actionDate = issue.%Get("recordCreatedTime")
 
-    // Close the issue using the native SCO workflow.
+    // Close using the native SCO workflow.
     Set status = ..Call(
         "POST",
         "/api/SC/scbi/v1/closeissue/"_uid,
-        {}
+        {},
+        .closeResponse
     )
 
-    Return:status=0 ..Fail("SCO close request failed")
-    Return:status'=200 ..Fail("Unable to close issue",status)
-
-    // Capture the resolution timestamp.
-    Set resolved = ..Now()
-
-    // Preserve the existing supplier-specific SCO update.
-    If category="SupplierLateDeliveryRisk" {
-        Set status = ..Call(
-            "PATCH",
-            path,
-            {"resolvedDate":(resolved)},
-            .text
-        )
-
-        If status=0 {
-            Return ..Send({
-                "success":0,
-                "closed":1,
-                "error":(text)
-            })
-        }
-
-        If (status'=200)&&(status'=201)&&(status'=204) {
-            Return ..Send({
-                "success":0,
-                "closed":1,
-                "patchStatus":(status),
-                "patchResponse":(text)
-            })
-        }
+    If status=0 {
+        Return ..Fail("SCO close request failed")
     }
 
-    // Save dates in our own metadata table.
+    If (status'=200)&&(status'=204) {
+        Return ..Send({
+            "success":0,
+            "error":"Unable to close issue",
+            "httpStatus":(status),
+            "response":(closeResponse)
+        })
+    }
+
+    // Capture the resolution timestamp.
+    Set resolvedDate = $ZDATETIME($ZTIMESTAMP,3,1)
+    Set resolvedDate = $REPLACE(resolvedDate," ","T")_"Z"
+
+    // Save both dates in CrunchCo's metadata table.
     Set metadataStatus = ##class(CrunchCo.Data.IssueMetadata).SaveDates(
         uid,
         actionDate,
-        resolved
+        resolvedDate
     )
 
     Set result = {
@@ -74,12 +57,11 @@ ClassMethod CloseIssue(uid As %String) As %Status
         "status":"closed",
         "issueCategory":(category),
         "actionDate":(actionDate),
-        "resolvedDate":(resolved)
+        "resolvedDate":(resolvedDate)
     }
 
-    // SCO closure succeeded even if our metadata save failed.
     If $$$ISERR(metadataStatus) {
-        Set result.metadataWarning = "Issue closed, but metadata could not be saved"
+        Set result.metadataWarning = "Issue closed in SCO, but metadata could not be saved"
     }
 
     Return ..Send(result)

@@ -49,9 +49,11 @@ ClassMethod GetSupplierLateDeliveryRisk() As %Status
 {
     return:'..HasCredentials() ..Fail("SCO credentials are not configured")
 
-    set status=..Call("GET","/api/SC/scbi/v1/kpi/values/SupplierLateDeliveryRisk?expandDimension=Supplier%20Name",,.text)
+    set status=..Call("GET","/api/SC/scbi/v1/kpi/values/"_..#RISKKPI_"?expandDimension=supplierid",,.text)
+
     return:status=0 ..Fail("Unable to retrieve supplier late-delivery KPI from SCO")
     return:status'=200 ..Fail("SCO late-delivery KPI request failed",status)
+
     write text
     return $$$OK
 }
@@ -105,17 +107,28 @@ ClassMethod ProcessSupplierLateDeliveryIssues() As %Status
         // No issue yet: create one for a risky supplier
         if status=404 {
             continue:isHealthy
-            set issue={"uid":(issueUid),"description":(description),"issueCategory":"SupplierLateDeliveryRisk","triggerType":"API","triggerObjectId":(..#RISKKPI),"impactedObjectType":"Supplier","impactedObjectId":(supplierId),"severity":2,"urgency":2,"status":"open","source":"CrunchCo Control Tower","actionDate":(today)}
-            set status=..Call("POST","/api/SC/scdata/v1/issues",issue)
+            set issue={"uid":(issueUid),"description":(description),"issueCategory":"SupplierLateDeliveryRisk","triggerType":"API","triggerObjectId":(..#RISKKPI),"impactedObjectType":"Supplier","impactedObjectId":(supplierId),"severity":2,"urgency":2,"status":"open","source":"CrunchCo Control Tower"}
+            set status=..Call("POST","/api/SC/scdata/v1/issues",issue,.response)
             if status=0 {
                 do ..Problem(failed,supplierId,"Unable to send issue creation request")
             }
             elseif (status=200)||(status=201) {
+
+                // Save ActionDate in CrunchCo metadata table
+                set sc=##class(CrunchCo.Data.IssueMetadata).SaveDates(issueUid,today,"")
+
+                // Record successful SCO issue creation
                 do created.%Push({"supplierId":(supplierId),"issueUid":(issueUid),"percentage":(percentage),"riskLevel":(riskLevel),"actionDate":(today)})
+
+                // Report metadata failure separately
+                if $$$ISERR(sc) {
+                    do ..Problem(failed,supplierId,"Issue created in SCO, but ActionDate metadata could not be saved")
+                }
             }
             else {
-                do ..Problem(failed,supplierId,"SCO issue creation failed",status)
+                do ..Problem(failed,supplierId,"SCO issue creation failed: "_response,status)
             }
+
             continue
         }
 
@@ -152,8 +165,21 @@ ClassMethod ProcessSupplierLateDeliveryIssues() As %Status
         }
 
         // Risky supplier, issue already open
+        // Risky supplier, issue already open
         if existingStatus="open" {
+
+            // Preserve the original issue creation timestamp as ActionDate
+            set existingActionDate=existing.%Get("recordCreatedTime")
+
+            // Populate or update the metadata record
+            set sc=##class(CrunchCo.Data.IssueMetadata).SaveDates(issueUid,existingActionDate,"")
+
+            if $$$ISERR(sc) {
+                do ..Problem(failed,supplierId,"Existing issue found, but ActionDate metadata could not be saved")
+            }
+
             do skipped.%Push({"supplierId":(supplierId),"issueUid":(issueUid),"percentage":(percentage),"riskLevel":(riskLevel)})
+
             continue
         }
 
