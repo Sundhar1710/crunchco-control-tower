@@ -119,7 +119,7 @@ This downloads the CrunchCo Control Tower project along with its SCO Workbench G
 Run:
 
 ```powershell
-cd /<PATH>/crunchco-control-tower
+cd crunchco-control-tower
 ```
 
 You should now be inside the folder containing `setup.ps1` and `docker-compose.yml`.
