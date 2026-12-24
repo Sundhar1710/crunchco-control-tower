@@ -18,6 +18,7 @@
 ## Documentation
 
 - [Quick Start](#quick-start)
+- [Technology Bonus Table](#technology-bonus-table)
 - [Project Overview](#1-project-overview)
 - [Technology Stack](#2-technology-stack)
 - [Architecture](#3-architecture)
@@ -187,6 +188,13 @@ Once setup completes, open your browser:
 That's it! Your CrunchCo Control Tower deployment is ready.
 
 ---
+## Technology Bonus Table
+
+| Bonus Title | Proof | Added |
+|---|---|---|
+| Docker Container Usage | Docker Compose configuration and automated setup: [docker-compose.yml](./docker-compose.yml), [setup.ps1](./setup.ps1). | + |
+| Find a Bug in Supply Chain Orchestrator | [#125](https://github.com/intersystems-community/sco-bug-reports/issues/125) - SCO Workbench restores the previous KPI description after it is cleared. | + |
+| Complete the Survey | Completed by the author on Dec 20, 2026, using the contest survey. | + |
 
 ## 1. Project Overview
 
